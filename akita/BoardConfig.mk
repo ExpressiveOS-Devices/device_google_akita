@@ -17,17 +17,11 @@ KERNEL_IMAGES_PATH ?= vendor/google/$(TARGET_BOOTLOADER_BOARD_NAME)-kernel-image
 
 include device/google/zuma/BoardConfig-common.mk
 
-# SEPolicy
+# SEPolicy (system_ext mosey policy is provided globally by vendor/expressiveos/sepolicy/mosey)
 BOARD_VENDOR_SEPOLICY_DIRS += \
     $(DEVICE_PATH)/sepolicy/vendor \
     hardware/google/pixel-sepolicy/vibrator/common \
     hardware/google/pixel-sepolicy/vibrator/cs40l26
-
-SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += \
-    $(DEVICE_PATH)/sepolicy/system_ext/private
-
-SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += \
-    $(DEVICE_PATH)/sepolicy/system_ext/public
 
 # WiFi
 include $(DEVICE_PATH)/wifi/BoardConfig-wifi.mk
