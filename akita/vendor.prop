@@ -49,3 +49,6 @@ vendor.audio.hapticgenerator.distortion.output.gain=0.29
 # Wi-Fi
 ro.wifi.manufacturer=broadcom
 ro.wifi.model=bcm4383
+
+# USB: AOA (accessory mode, wired Android Auto) through the kernel accessory function
+ro.vendor.usb.userspace.aoa.enabled=false

@@ -1,0 +1,57 @@
+#
+# SPDX-FileCopyrightText: 2026 The ExpressiveOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# Normalize GMS / microG / Vanilla mode before inheriting common.mk and device makefiles
+WITH_MICROG ?= false
+ifeq ($(WITH_MICROG),true)
+WITH_GMS := false
+endif
+WITH_GMS ?= true
+
+# Only ExpressiveOS's own boot animation (vendor/extra/bootanimation)
+TARGET_INCLUDE_BOOT_ANIMATIONS := false
+
+# Inherit ExpressiveOS common configuration
+$(call inherit-product, vendor/expressiveos/config/common.mk)
+
+# Inherit device configuration
+DEVICE_CODENAME := akita
+DEVICE_PATH := device/google/akita
+VENDOR_PATH := vendor/google/akita
+$(call inherit-product, $(DEVICE_PATH)/aosp_$(DEVICE_CODENAME).mk)
+
+# Device identifier. This must come after all inclusions
+PRODUCT_NAME := eos_$(DEVICE_CODENAME)
+PRODUCT_SYSTEM_BRAND := google
+PRODUCT_SYSTEM_MANUFACTURER := Google
+PRODUCT_SYSTEM_NAME := generic_system_google
+
+# ExpressiveOS overlays
+DEVICE_PACKAGE_OVERLAYS += $(DEVICE_PATH)/overlay-expressiveos
+
+# Boot animation
+TARGET_SCREEN_HEIGHT := 2400
+TARGET_SCREEN_WIDTH := 1080
+
+# Custom flags
+TARGET_HAS_UDFPS := true
+
+PRODUCT_BUILD_PROP_OVERRIDES += \
+    BuildDesc="akita-user 17 CP4A.261205.008.B2 16937301 release-keys" \
+    BuildSystemDesc="generic_system_google-user 17 CP4A.261205.008.B2 16937301 release-keys" \
+    BuildFingerprint=google/akita/akita:17/CP4A.261205.008.B2/16937301:user/release-keys \
+    BuildSystemFingerprint=google/generic_system_google/generic:17/CP4A.261205.008.B2/16937301:user/release-keys \
+    DeviceProduct=$(DEVICE_CODENAME)
+
+PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
+    system/etc/permissions/privapp-permissions-appbackup.xml \
+    system/priv-app/AppDataBackup/% \
+    system/app/GoogleExtShared/% \
+    system/app/GooglePrintRecommendationService/% \
+    system/priv-app/DocumentsUIGoogle/% \
+    system/priv-app/GooglePackageInstaller/% \
+    system/priv-app/TagGoogle/%
+
+$(call inherit-product, $(VENDOR_PATH)/$(DEVICE_CODENAME)-vendor.mk)

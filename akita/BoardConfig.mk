@@ -13,13 +13,9 @@ TARGET_SCREEN_DENSITY := 420
 BOOT_SECURITY_PATCH := 2026-12-05
 VENDOR_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
 
-include device/google/zuma/BoardConfig-common.mk
+KERNEL_IMAGES_PATH ?= vendor/google/$(TARGET_BOOTLOADER_BOARD_NAME)-kernel-images
 
-# Kernel modules
-BOARD_VENDOR_KERNEL_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := $(DEVICE_PATH)/recovery/modules.blocklist.vendor_kernel_boot
-BOARD_VENDOR_KERNEL_RAMDISK_KERNEL_MODULES_LOAD_RAW := $(strip $(shell cat $(DEVICE_PATH)/recovery/modules.load.vendor_kernel_boot))
-BOARD_VENDOR_KERNEL_RAMDISK_KERNEL_MODULES_LOAD += $(BOARD_VENDOR_KERNEL_RAMDISK_KERNEL_MODULES_LOAD_RAW)
-BOARD_VENDOR_KERNEL_RAMDISK_KERNEL_MODULES += $(addprefix $(KERNEL_MODULE_DIR)/, $(notdir $(BOARD_VENDOR_KERNEL_RAMDISK_KERNEL_MODULES_LOAD_RAW)))
+include device/google/zuma/BoardConfig-common.mk
 
 # SEPolicy
 BOARD_VENDOR_SEPOLICY_DIRS += \
@@ -37,3 +33,11 @@ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += \
 include $(DEVICE_PATH)/wifi/BoardConfig-wifi.mk
 
 include $(VENDOR_PATH)/BoardConfigVendor.mk
+
+# Keep app odex on /system rather than system_other so OTA installs keep AOT code.
+BOARD_USES_SYSTEM_OTHER_ODEX :=
+
+# Wild Kernels (ExpressiveOS: root out of the box): eos-make.sh sets EOS_WILD_BOOT.
+ifneq ($(EOS_WILD_BOOT),)
+BOARD_PREBUILT_BOOTIMAGE := $(EOS_WILD_BOOT)
+endif

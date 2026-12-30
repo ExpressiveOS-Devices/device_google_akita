@@ -66,3 +66,19 @@ DEVICE_PRODUCT_COMPATIBILITY_MATRIX_FILE += \
 
 # Window extensions
 $(call inherit-product, $(SRC_TARGET_DIR)/product/window_extensions.mk)
+
+# Adaptive Connectivity Services (SCONE) and Google Fi (Tycho)
+ifeq ($(WITH_GMS),true)
+PRODUCT_PACKAGES += \
+    SCONE-v77459 \
+    Tycho
+
+# Keep Google Play services from preparing Google's OTAs
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/sysconfig/disable-google-ota.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/disable-google-ota.xml
+endif
+
+# ExpressiveOS Updater feed and stock NFC default
+PRODUCT_PACKAGES += \
+    UpdaterOverlayAkita \
+    NfcOverlayAkita
