@@ -7,13 +7,13 @@
 # factory image or inner image-akita-*.zip:
 #   - images/{boot,dtbo,system_dlkm,vendor_dlkm}.img (stock prebuilts)
 #   - radio/vendor_kernel_boot.img (stock vendor_kernel_boot repacked non-root
-#     with heatmap.ko, goog_touch_interface.ko, ftm5.ko, goodix_brl_touch.ko
+#     with heatmap.ko, goog_touch_interface.ko, goodix_brl_touch.ko
 #     from stock vendor_dlkm.img so touch works in AOSP Recovery while
 #     remaining blocklisted during first-stage normal boot)
 #   - Android.mk (add-radio-file-sha1-checked for radio/vendor_kernel_boot.img)
 #
 # Usage:
-#   extract-kernel-images.sh [--out <output-dir>] <husky-*-factory-*.zip | image-akita-*.zip>
+#   extract-kernel-images.sh [--out <output-dir>] <akita-*-factory-*.zip | image-akita-*.zip>
 #
 set -euo pipefail
 
@@ -44,7 +44,7 @@ fi
 work="$(mktemp -d -p "$work_dir" .extract-akita-kimg.XXXXXX)"
 trap 'rm -rf "$work"' EXIT
 
-if unzip -Z1 "$zip" | grep -qE '(^|/)image-akita-.*\.zip$'; then
+if grep -qE '(^|/)image-akita-.*\.zip$' < <(unzip -Z1 "$zip"); then
     inner="$(unzip -Z1 "$zip" | grep -E '(^|/)image-akita-.*\.zip$')"
     unzip -q -j "$zip" "$inner" -d "$work"
     image_zip="$work/$(basename "$inner")"
@@ -131,9 +131,15 @@ with open(load_path, "w") as f:
 with open(os.path.join(mroot, "modules.load.recovery"), "w") as f:
     f.write("\n".join(lines) + "\n")
 
-# 2. modules.blocklist (blocklist added vendor_dlkm touch closure during first-stage normal boot)
+# 2. modules.blocklist (preserve existing entries; append added vendor_dlkm touch closure)
 blk_path = os.path.join(mroot, "modules.blocklist")
-blk_lines = [f"blocklist {m}" for m in mods]
+blk_lines = [l.rstrip("\n") for l in open(blk_path) if l.strip()] if os.path.exists(blk_path) else []
+blk_set = set(blk_lines)
+for m in mods:
+    entry = f"blocklist {m}"
+    if entry not in blk_set:
+        blk_lines.append(entry)
+        blk_set.add(entry)
 with open(blk_path, "w") as f:
     f.write("\n".join(blk_lines) + "\n")
 
@@ -179,7 +185,7 @@ PY
 (cd "$work/ramdisk" && find . ! -name . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet) |
     lz4 -l -12 --favor-decSpeed > "$work/vkb/vendor_ramdisk00"
 
-eval "mkboot_args=($(cat "$work/mkbootimg.args"))"
+mapfile -d '' -t mkboot_args < <(python3 -c 'import shlex, sys; sys.stdout.write("\0".join(shlex.split(open(sys.argv[1]).read())) + "\0")' "$work/mkbootimg.args")
 python3 "$MKBOOTIMG" "${mkboot_args[@]}" --vendor_boot "$OUT/radio/vendor_kernel_boot.img"
 
 # Preserve stock AVB footer properties & partition size (64 MiB)
