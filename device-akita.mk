@@ -82,3 +82,9 @@ endif
 PRODUCT_PACKAGES += \
     UpdaterOverlayAkita \
     NfcOverlayAkita
+
+# Wild Kernels' boot (EOS_WILD_BOOT): Wild's release string (6.1.162-android14-Wild) is not
+# a stock GKI string, so disable the kernel VINTF check when EOS_WILD_BOOT is set.
+ifneq ($(EOS_WILD_BOOT),)
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+endif
